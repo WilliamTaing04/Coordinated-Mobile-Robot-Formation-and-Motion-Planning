@@ -385,10 +385,16 @@ def plot_accel_and_angvel(
         fig.suptitle(title)
         fig.tight_layout()
 
-def plot_all_xy_trajectories(pose_f, labels=None, show_start_end=True):
+def plot_all_xy_trajectories(
+    pose_f,
+    labels=None,
+    colors=None,
+    show_start_end=True
+):
     """
     pose_f: array of shape (T, N, 3)
     labels: optional list of robot names (length N)
+    colors: optional list of colors (length N)
     """
 
     pose_f = np.asarray(pose_f)
@@ -407,19 +413,43 @@ def plot_all_xy_trajectories(pose_f, labels=None, show_start_end=True):
 
         label = labels[i] if labels is not None and i < len(labels) else f"Robot {i}"
 
-        plt.plot(x[mask], y[mask], label=label)
+        color = colors[i] if colors is not None and i < len(colors) else None
+
+        plt.plot(
+            x[mask],
+            y[mask],
+            label=label,
+            color=color,
+            linewidth=3
+        )
 
         if show_start_end:
             first = np.argmax(mask)
             last = len(mask) - 1 - np.argmax(mask[::-1])
-            plt.scatter(x[first], y[first], marker="o")
-            plt.scatter(x[last], y[last], marker="x")
 
-    plt.xlabel("X Position (m)")
-    plt.ylabel("Y Position (m)")
+            plt.scatter(
+                x[first],
+                y[first],
+                marker="o",
+                color=color
+            )
+
+            plt.scatter(
+                x[last],
+                y[last],
+                marker="x",
+                color=color
+            )
+
+    plt.xlabel("X Position (m)", fontsize=14)
+    plt.ylabel("Y Position (m)", fontsize=14)
+
+    plt.xticks(fontsize=12)
+    plt.yticks(fontsize=12)
+
     plt.axis("equal")
     plt.grid(True)
-    plt.legend()
+    plt.legend(fontsize=12)
     plt.tight_layout()
 
 def plot_all_linear_velocity(t, lin_vel_f, labels=None):

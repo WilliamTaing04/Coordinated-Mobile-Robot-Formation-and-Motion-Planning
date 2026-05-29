@@ -491,6 +491,11 @@ python3 -m jetbot.control_reciever
     
 
 def plots():
+    plt.rcParams.update({
+    'font.size': 16,
+    'lines.linewidth': 3,
+    "font.family": "Times New Roman"
+    })
     data_new = "Jetbot_Tracking.pkl"
     data_circle = Path("TestingData") / "Safe_Formation_Controller_Circle.pkl"
     data_disturb = Path("TestingData") / "Safe_Formation_Controller_Disturbance.pkl"
@@ -500,7 +505,7 @@ def plots():
     data_dynamic_obs1 = Path("TestingData") / "Dynamic_Obstacle_Avoidance1.pkl"
     data_dynamic_obs2 = Path("TestingData") / "Dynamic_Obstacle_Avoidance2.pkl"
 
-    data = load_from_pickle(data_new)
+    data = load_from_pickle(data_circle)
 
     t = data["time"]
     pos = data["pos"]
@@ -529,7 +534,26 @@ def plots():
     # Multiagent plots:
 
     # # plot.analyze_dt_histogram(t, bins=30, title="dt Histogram")
-    plot.plot_all_xy_trajectories(pos_f, labels=["Leader", "Follower 1", "Follower 2", "Obstable 1", "Obstable 2", "Obstable 3"], show_start_end=True)
+    plot.plot_all_xy_trajectories(
+    pos_f,
+    labels=[
+        "Leader",
+        "Follower 1",
+        "Follower 2",
+        "Obstacle 1",
+        "Obstacle 2",
+        "Obstacle 3"
+    ],
+    colors=[
+        "green",
+        "blue",
+        "orange",
+        "red",
+        "purple",
+        "black"
+    ],
+    show_start_end=True
+    )
     plot.basic_plot(t, lin_vel_f[:,:3], "Time (s)", "Linear Velocity (m/s)", ["Leader", "Follower 1", "Follower 2"]) 
     plot.basic_plot(t, ang_vel_f[:,:3], "Time (s)", "Angular Velocity (rad/s)", ["Leader", "Follower 1", "Follower 2"]) 
     plot.basic_plot(t, lin_acc[:,:3], "Time (s)", "Linear Accelertaion (m/s^2)", ["Leader", "Follower 1", "Follower 2"]) 
