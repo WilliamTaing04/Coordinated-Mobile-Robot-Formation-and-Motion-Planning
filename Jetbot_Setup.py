@@ -35,8 +35,8 @@ class Jetbot():
         self.prev_lin_acc = 0           # mm/s^2
         self.ang_acc = None             # rad/s^2
         self.prev_ang_acc = 0           # rad/s^2
-        self.tau_pose = tau_pose        # sec
-        self.tau_vel  = tau_vel         # sec 0 disables vel filtering
+        self.tau_pose = tau_pose        # sec   (exponential moving average)
+        self.tau_vel  = tau_vel         # sec 0 disables vel filtering  (exponential moving average)
         self.radius = radius            # radius of obstacle
         self.last_print_time = time.time()
 

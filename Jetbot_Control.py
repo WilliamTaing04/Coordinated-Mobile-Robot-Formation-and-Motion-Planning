@@ -500,7 +500,7 @@ def plots():
     data_dynamic_obs1 = Path("TestingData") / "Dynamic_Obstacle_Avoidance1.pkl"
     data_dynamic_obs2 = Path("TestingData") / "Dynamic_Obstacle_Avoidance2.pkl"
 
-    data = load_from_pickle(data_new)
+    data = load_from_pickle(data_snake)
 
     t = data["time"]
     pos = data["pos"]
@@ -537,6 +537,9 @@ def plots():
     # Leader’s position (left) and velocity (right) estimation error when estimated by follower agents
     plot.basic_plot(t, data_leader_pos_est, "Time (s)", "Position Estimate Error (m)", ["Estimate of Leader by Follower 1", "Estimate of Leader by Follower 2"])
     plot.basic_plot(t, data_leader_vel_est, "Time (s)", "Velocity Estimate Error (m/s)", ["Estimate of Leader by Follower 1", "Estimate of Leader by Follower 2"])
+
+    # print(np.nanmean(data_leader_pos_est[:,1:3]))
+    # print(np.nanmean(data_leader_vel_est[:,1:3]))
 
     # (d) Distance along the motion, (e) Distance perpendicular to the motion
     plot.basic_plot(t, [data_form_dist_along[:,1], data_form_dist_along[:,2], data_long_des[:,1], data_long_safe_limit[:,1]], "Time (s)", "Formation distance along motion (m)", ["Follower 1","Follower 2", "Desired distance", "Safety limit"])
