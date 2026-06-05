@@ -369,7 +369,7 @@ class SafeObstacleAvoidanceController(SafeFormationController):
         u_choice_d_edge = None
 
         # Define threshold distance [m]
-        D_OBS_R_THRESHOLD = 0.3
+        D_OBS_R_THRESHOLD = 0.4
         D_OBS_X_THRESHOLD = 0.7
         D_OBS_Y_THRESHOLD = 0.5
 
@@ -390,9 +390,10 @@ class SafeObstacleAvoidanceController(SafeFormationController):
                     y_weight = 0
                     r_weight = 1
                     # scale_avg is the [0,1] weight of the obstacle avoidance control against predecessor control
-                    scale_avg_candidate = (x_weight*scale_x + y_weight*scale_y + r_weight*scale_r) / (x_weight + y_weight + r_weight)
+                    scale_avg_candidate = abs((x_weight*scale_x + y_weight*scale_y + r_weight*scale_r) / (x_weight + y_weight + r_weight))
 
                     scale = abs((D_OBS_R_THRESHOLD - d_edge) / D_OBS_R_THRESHOLD) 
+
 
                     # Calculate w_obs
                     w_obs_candidate = (scale*((v_obs_y - obs_gd * (d_obs_y - self.dsafe_y)) / d_obs_x)) - (
@@ -440,7 +441,7 @@ class SafeObstacleAvoidanceController(SafeFormationController):
         #     w = w_predecessor
         if w_obstacle is not None:
             if (w_choice_d_edge < D_OBS_R_THRESHOLD):
-                w_scale = 0.35 * (scale_avg[1] ** 0.5)
+                w_scale = 0.40 * (scale_avg[1] ** 0.5)
                 w = w_scale*w_obstacle + (1-w_scale)*w_predecessor
             else:
                 w = w_predecessor
@@ -449,7 +450,7 @@ class SafeObstacleAvoidanceController(SafeFormationController):
 
         if u_obstacle is not None:
             if (u_choice_d_edge < D_OBS_R_THRESHOLD):
-                u_scale = 0.07 * (scale_avg[0] ** 0.5)
+                u_scale = 0.10 * (scale_avg[0] ** 0.5)
                 u = u_scale*u_obstacle + (1-u_scale)*u_predecessor #scale_avg[0]*u_obstacle + (1-scale_avg[0])*u_predecessor
             else:
                 u = u_predecessor

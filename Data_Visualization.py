@@ -1,29 +1,34 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-def basic_plot(t, data, xtitle, ytitle, labels = None):
+def basic_plot(t, data, xtitle, ytitle, labels=None, colors=None):
     plt.figure()
 
     if isinstance(data, (list, tuple)):
-        for y in data:
-            plt.plot(t, y)
+        for i, y in enumerate(data):
+            color = colors[i] if colors is not None else None
+            plt.plot(t, y, color=color)
+
     else:
         data = np.asarray(data)
 
         if data.ndim == 1:
-            plt.plot(t, data)
+            color = colors[0] if colors is not None else None
+            plt.plot(t, data, color=color)
+
         elif data.ndim == 2:
             for i in range(data.shape[1]):
-                plt.plot(t, data[:, i])
+                color = colors[i] if colors is not None else None
+                plt.plot(t, data[:, i], color=color)
+
         else:
             raise ValueError("data must be 1D, 2D, or a list of 1D arrays")
-
 
     plt.xlabel(xtitle)
     plt.ylabel(ytitle)
 
     if labels is not None:
-            plt.legend(labels)
+        plt.legend(labels, loc='upper right')
 
     plt.grid()
     plt.tight_layout()
@@ -32,6 +37,16 @@ def basic_plot(t, data, xtitle, ytitle, labels = None):
 # XY Trajectory
 # -------------------------------
 def plot_xy_trajectory(pose, title="X vs Y Trajectory", label=None, show_start_end=True,):
+    plt.rcParams.update({
+        'font.size': 25,
+        'font.weight': 'bold',
+        'axes.labelweight': 'bold',
+        'axes.titleweight': 'bold',
+        'lines.linewidth': 1.5,
+        'font.family': 'Times New Roman',
+        'savefig.dpi': 300,        # add this
+        'figure.dpi': 300          # add this for screen preview too
+    })
     pose = np.asarray(pose)
     x = pose[:, 0]
     y = pose[:, 1]

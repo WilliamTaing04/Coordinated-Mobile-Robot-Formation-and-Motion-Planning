@@ -40,7 +40,7 @@ cameraIndex = 0
 def main():
     images = []
     # cap = setup()
-    cap = Jetbot_Setup.camera_setup(960, 600, output=0, fps=30, exposure=-6)
+    cap = Jetbot_Setup.camera_setup(960, 600, output=1, fps=30, exposure=-6)
     # Get images
     count = 0
     while count < 20:

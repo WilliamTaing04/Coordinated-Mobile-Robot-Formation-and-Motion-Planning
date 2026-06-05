@@ -46,7 +46,7 @@ def main():
 
 
     # Setup camera
-    cap = Jetbot_Setup.camera_setup(960, 600, output=0, fps=30, exposure=-7)
+    cap = Jetbot_Setup.camera_setup(960, 600, output=1, fps=30, exposure=-7)
     # cap = Jetbot_Setup.camera_setup(1280, 720, output=0, fps=30, exposure=-7)
     frame_count = 0
 
@@ -101,7 +101,7 @@ python3 -m jetbot.control_reciever
     follower1_pred = [0,0] # X, Y edge predecessors. CHANGE HERE AND ABOVE ^ ^ ^ 
     follower2 = Jetbot_Setup.Jetbot(2,"10.40.122.94",controller2, leader, leader, role=0,tau_pose=0.01,tau_vel=0.01)   # TagID, 0-follower
     follower2_pred = [0,0] # X, Y edge predecessors. CHANGE HERE AND ABOVE ^ ^ ^ 
-    obstacle1 = Jetbot_Setup.Jetbot(0,"10.40.109.62",controllerobs, None, None, role=2,tau_pose=0.01,tau_vel=0.01, radius=0.5)
+    obstacle1 = Jetbot_Setup.Jetbot(0,"10.40.109.62",controllerobs, None, None, role=2,tau_pose=0.01,tau_vel=0.01, radius=0.75)
     obstacle2 = Jetbot_Setup.Jetbot(4,"10.40.109.00",None, None, None, role=2,tau_pose=0.1,tau_vel=0.1, radius=0.3)
     obstacle3 = Jetbot_Setup.Jetbot(6,"10.40.109.00",None, None, None, role=2,tau_pose=0.1,tau_vel=0.1, radius=0.3)
 
@@ -492,9 +492,14 @@ python3 -m jetbot.control_reciever
 
 def plots():
     plt.rcParams.update({
-    'font.size': 16,
-    'lines.linewidth': 3,
-    "font.family": "Times New Roman"
+        'font.size': 15,
+        'font.weight': 'bold',
+        'axes.labelweight': 'bold',
+        'axes.titleweight': 'bold',
+        'lines.linewidth': 1.5,
+        'font.family': 'Times New Roman',
+        'savefig.dpi': 300,        # add this
+        'figure.dpi': 150          # add this for screen preview too
     })
     data_new = "Jetbot_Tracking.pkl"
     data_circle = Path("TestingData") / "Safe_Formation_Controller_Circle.pkl"
@@ -504,8 +509,10 @@ def plots():
     data_static_obs2 = Path("TestingData") / "Obstacle_Avoidance2.pkl"
     data_dynamic_obs1 = Path("TestingData") / "Dynamic_Obstacle_Avoidance1.pkl"
     data_dynamic_obs2 = Path("TestingData") / "Dynamic_Obstacle_Avoidance2.pkl"
+    data_dynamic_obs3 = Path("TestingData") / "Dynamic_Obstacle_Avoidance3.pkl"
+    data_dynamic_obs4 = Path("TestingData") / "Dyanmic_Obstacle_Avoidance4.pkl"
 
-    data = load_from_pickle(data_new)
+    data = load_from_pickle(data_static_obs2)
 
     t = data["time"]
     pos = data["pos"]
@@ -545,18 +552,18 @@ def plots():
         "Obstacle 3"
     ],
     colors=[
-        "green",
         "blue",
-        "orange",
         "red",
+        "cyan",
+        "black",
         "purple",
-        "black"
+        "green"
     ],
     show_start_end=True
     )
-    plot.basic_plot(t, lin_vel_f[:,:3], "Time (s)", "Linear Velocity (m/s)", ["Leader", "Follower 1", "Follower 2"]) 
-    plot.basic_plot(t, ang_vel_f[:,:3], "Time (s)", "Angular Velocity (rad/s)", ["Leader", "Follower 1", "Follower 2"]) 
-    plot.basic_plot(t, lin_acc[:,:3], "Time (s)", "Linear Accelertaion (m/s^2)", ["Leader", "Follower 1", "Follower 2"]) 
+    plot.basic_plot(t, lin_vel_f[:,:3], "Time (s)", "Linear Velocity (m/s)", ["Leader", "Follower 1", "Follower 2"],colors=["blue","red","cyan","black","purple","green"]) 
+    plot.basic_plot(t, ang_vel_f[:,:3], "Time (s)", "Angular Velocity (rad/s)", ["Leader", "Follower 1", "Follower 2"],colors=["blue","red","cyan","black","purple","green"]) 
+    plot.basic_plot(t, lin_acc[:,:3], "Time (s)", "Linear Accelertaion (m/s^2)", ["Leader", "Follower 1", "Follower 2"],colors=["blue","red","cyan","black","purple","green"]) 
 
     # Leader’s position (left) and velocity (right) estimation error when estimated by follower agents
     plot.basic_plot(t, data_leader_pos_est, "Time (s)", "Position Estimate Error (m)", ["Estimate of Leader by Follower 1", "Estimate of Leader by Follower 2"])
@@ -566,10 +573,12 @@ def plots():
     # print(np.nanmean(data_leader_vel_est[:,1:3]))
 
     # (d) Distance along the motion, (e) Distance perpendicular to the motion
-    plot.basic_plot(t, [data_form_dist_along[:,1], data_form_dist_along[:,2], data_long_des[:,1], data_long_safe_limit[:,1]], "Time (s)", "Formation distance along motion (m)", ["Follower 1","Follower 2", "Desired distance", "Safety limit"])
-    # plot.basic_plot(t, [data_form_dist_perp[:,1], data_form_dist_perp[:,2], data_lat_des[:,1], data_lat_des[:,2], data_lat_safe_limit[:,1], data_lat_safe_limit[:,2]], "Time (s)", "Formation distance perpendicular to motion (m)", ["Follower 1","Follower 2", "Desired distance 1","Desired distance 2", "Safety limit1", "Safety limit2"])
-    plot.basic_plot(t, [abs(data_form_dist_perp[:,1]), data_form_dist_perp[:,2], data_lat_des[:,2],data_lat_safe_limit[:,2],], "Time (s)", "Formation distance perpendicular to motion (m)", ["Follower 1","Follower 2","Desired distance", "Safety limit"])
+    plot.basic_plot(t, [data_form_dist_along[:,1], data_form_dist_along[:,2], data_long_des[:,1], data_long_safe_limit[:,1]], "Time (s)", "Formation distance along motion (m)", ["Follower 1","Follower 2", "Desired distance", "Safety limit"],colors=["blue","red","cyan","black","purple","green"])
+    #plt.ylim(0, 1)
     
+    # plot.basic_plot(t, [data_form_dist_perp[:,1], data_form_dist_perp[:,2], data_lat_des[:,1], data_lat_des[:,2], data_lat_safe_limit[:,1], data_lat_safe_limit[:,2]], "Time (s)", "Formation distance perpendicular to motion (m)", ["Follower 1","Follower 2", "Desired distance 1","Desired distance 2", "Safety limit1", "Safety limit2"])
+    plot.basic_plot(t, [abs(data_form_dist_perp[:,1]), data_form_dist_perp[:,2], data_lat_des[:,2],data_lat_safe_limit[:,2],], "Time (s)", "Formation distance perpendicular to motion (m)", ["Follower 1","Follower 2","Desired distance", "Safety limit"],colors=["blue","red","cyan","black","purple","green"])
+    #plt.ylim(0, 0.5)
     # (c) Longitudinal safety barrier function evolution
     plot.basic_plot(t, data_long_sb[:,1:3], "Time (s)", "Safety along motion (m)", ["Follower 1", "Follower 2"])
     # (d) Lateral safety barrier function evolution for static/dynamic obstacles
